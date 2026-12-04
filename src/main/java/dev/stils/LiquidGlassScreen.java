@@ -1,6 +1,7 @@
 package dev.stils;
 
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 
@@ -32,7 +33,8 @@ public final class LiquidGlassScreen extends Screen {
         }
         super.render(ctx,mouseX,mouseY,delta);
     }
-    @Override public boolean mouseClicked(double mx,double my,int button){
+    @Override public boolean mouseClicked(Click click, boolean doubled){
+        double mx=click.x(),my=click.y();int button=click.button();
         int w=560,h=320,x=(width-w)/2,y=(height-h)/2,tx=x+170;
         for(Module.Category c:Module.Category.values()){if(mx>=tx&&mx<=tx+96&&my>=y+6&&my<=y+23){category=c;selected=null;return true;}tx+=104;}
         int lx=x+12,ly=y+38;
@@ -48,7 +50,7 @@ public final class LiquidGlassScreen extends Screen {
                 else if(s instanceof Module.SwatchSetting sw){if(mx>=px&&mx<=px+pw&&my>=sy-3&&my<=sy+15){sw.cycleColor();return true;}sy+=22;}
             }
         }
-        return super.mouseClicked(mx,my,button);
+        return super.mouseClicked(click,doubled);
     }
     @Override public boolean shouldPause(){return false;}
 }
