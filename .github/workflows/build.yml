@@ -1,13 +1,10 @@
 name: Build Stils Client
-
 on:
   push:
     branches: [main]
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -20,18 +17,17 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.14.3'
-      - name: Extract project and configure Gradle
+      - name: Validate project layout
         run: |
-          unzip -q stils-client-1.21.11-full-v2.zip -d source
-          PROJECT_DIR="$(find source -name gradle.properties -printf '%h\\n' | head -n 1)"
-          cp build.gradle settings.gradle "$PROJECT_DIR/"
-          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          test -f gradle.properties
+          test -f build.gradle
+          test -f settings.gradle
+          test -f src/main/resources/fabric.mod.json
       - name: Build JAR
-        run: gradle --no-daemon build
-        working-directory: ${{ env.PROJECT_DIR }}
+        run: gradle --no-daemon clean build
       - uses: actions/upload-artifact@v4
         with:
           name: stils-client-1.21.11
-          path: ${{ env.PROJECT_DIR }}/build/libs/*.jar
+          path: build/libs/*.jar
           if-no-files-found: error
           retention-days: 30
