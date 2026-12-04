@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "stils",
+  "version": "${version}",
+  "name": "stils",
+  "description": "Liquid Glass UI, custom knife visuals, combat and rotation modules for Minecraft 1.21.11",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "dev.stils.StilsMod"
+    ]
+  },
+  "mixins": [
+    "stils.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
