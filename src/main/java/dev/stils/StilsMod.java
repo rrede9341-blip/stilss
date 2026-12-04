@@ -3,7 +3,6 @@ package dev.stils;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.util.InputUtil;
 import org.lwjgl.glfw.GLFW;
 import java.util.ArrayList;
@@ -29,13 +28,10 @@ public class StilsMod implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.player == null) { prevRightShift = false; return; }
-            boolean pressed = InputUtil.isKeyPressed(client.getWindow().getHandle(), GLFW.GLFW_KEY_RIGHT_SHIFT);
+            boolean pressed = InputUtil.isKeyPressed(client.getWindow(), GLFW.GLFW_KEY_RIGHT_SHIFT);
             if (pressed && !prevRightShift && client.currentScreen == null) client.setScreen(new LiquidGlassScreen());
             prevRightShift = pressed;
             for (Module module : modules) if (module.isEnabled()) module.onTick(client);
-        });
-        WorldRenderEvents.AFTER_ENTITIES.register(ctx -> {
-            for (Module module : modules) if (module.isEnabled()) module.onWorldRender(ctx);
         });
         HudRenderCallback.EVENT.register(StilsHud::render);
     }
