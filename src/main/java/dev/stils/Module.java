@@ -1,6 +1,5 @@
 package dev.stils;
 
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.minecraft.client.MinecraftClient;
 
 import java.util.ArrayList;
@@ -35,7 +34,6 @@ public abstract class Module {
     }
 
     public void onTick(MinecraftClient client) {}
-    public void onWorldRender(WorldRenderContext context) {}
 
     public String getName() { return name; }
     public Category getCategory() { return category; }

@@ -2,11 +2,6 @@
   "required": true,
   "package": "dev.stils.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": [
-    "HeldItemRendererMixin",
-    "BackgroundRendererMixin"
-  ],
-  "injectors": {
-    "defaultRequire": 1
-  }
+  "client": ["HeldItemRendererMixin"],
+  "injectors": {"defaultRequire": 1}
 }

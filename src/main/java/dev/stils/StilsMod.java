@@ -3,7 +3,6 @@ package dev.stils;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.util.InputUtil;
 import org.lwjgl.glfw.GLFW;
 
@@ -32,8 +31,7 @@ public class StilsMod implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.player == null) return;
 
-            long window = client.getWindow().getHandle();
-            boolean pressed = InputUtil.isKeyPressed(window, GLFW.GLFW_KEY_RIGHT_SHIFT);
+            boolean pressed = InputUtil.isKeyPressed(client.getWindow(), GLFW.GLFW_KEY_RIGHT_SHIFT);
             if (pressed && !prevRightShift && client.currentScreen == null) {
                 client.setScreen(new LiquidGlassScreen());
             }
@@ -42,14 +40,6 @@ public class StilsMod implements ClientModInitializer {
             for (Module m : modules) {
                 if (m.isEnabled()) {
                     m.onTick(client);
-                }
-            }
-        });
-
-        WorldRenderEvents.AFTER_ENTITIES.register(ctx -> {
-            for (Module m : modules) {
-                if (m.isEnabled()) {
-                    m.onWorldRender(ctx);
                 }
             }
         });
@@ -68,4 +58,15 @@ public class StilsMod implements ClientModInitializer {
     public void setThemeColor(int argb) {
         this.themeColor = argb;
     }
+    public boolean isKnifeVisualsEnabled() {
+        for (Module module : modules) {
+            if (module instanceof KnifeVisuals) return module.isEnabled();
+        }
+        return false;
+    }
+
+    public float getKnifeScale() { return KnifeVisuals.SCALE.getValue().floatValue(); }
+    public String getKnifeModel() { return KnifeVisuals.MODEL.getValue(); }
+    public boolean isKnifeSpinInspectEnabled() { return KnifeVisuals.SPIN_INSPECT.getValue(); }
+
 }

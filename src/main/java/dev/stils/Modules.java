@@ -1,11 +1,7 @@
 package dev.stils;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.Perspective;
-import net.minecraft.client.render.*;
-import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -14,7 +10,6 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
-import org.joml.Matrix4f;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -77,8 +72,8 @@ class KillAura extends Module {
             client.player.swingHand(Hand.MAIN_HAND);
             if (WorldVisuals.HIT_EFFECTS.getValue()) {
                 Vec3d p = best.getBoundingBox().getCenter();
-                client.world.addParticle(ParticleTypes.END_ROD, p.x, p.y, p.z, 0.0, 0.08, 0.0);
-                client.world.addParticle(ParticleTypes.ENCHANT, p.x, p.y, p.z, 0.0, 0.05, 0.0);
+                client.world.addParticleClient(ParticleTypes.END_ROD, p.x, p.y, p.z, 0.0, 0.08, 0.0);
+                client.world.addParticleClient(ParticleTypes.ENCHANT, p.x, p.y, p.z, 0.0, 0.05, 0.0);
             }
         }
     }
@@ -212,70 +207,11 @@ class WorldVisuals extends Module {
     public void onTick(MinecraftClient client) {
         StilsMod.INSTANCE.setThemeColor(COLOR.getValue());
         if (client.player != null && TRAILS.getValue()) {
-            trailPoints.addLast(client.player.getPos().add(0, 0.15, 0));
+            trailPoints.addLast(new Vec3d(client.player.getX(), client.player.getY() + 0.15, client.player.getZ()));
             while (trailPoints.size() > 24) {
                 trailPoints.removeFirst();
             }
         }
     }
 
-    @Override
-    public void onWorldRender(WorldRenderContext ctx) {
-        MinecraftClient client = MinecraftClient.getInstance();
-        if (client.player == null) return;
-
-        MatrixStack matrices = ctx.matrixStack();
-        if (matrices == null) return;
-
-        Vec3d cam = ctx.camera().getPos();
-        int argb = COLOR.getValue();
-        float r = ((argb >> 16) & 0xFF) / 255f;
-        float g = ((argb >> 8) & 0xFF) / 255f;
-        float b = (argb & 0xFF) / 255f;
-
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.disableCull();
-        RenderSystem.setShader(GameRenderer::getPositionColorProgram);
-
-        if (TRAILS.getValue() && trailPoints.size() > 1) {
-            matrices.push();
-            matrices.translate(-cam.x, -cam.y, -cam.z);
-            Matrix4f mat = matrices.peek().getPositionMatrix();
-            Tessellator tess = Tessellator.getInstance();
-            BufferBuilder buf = tess.begin(VertexFormat.DrawMode.DEBUG_LINE_STRIP, VertexFormats.POSITION_COLOR);
-            for (Vec3d pt : trailPoints) {
-                buf.vertex(mat, (float) pt.x, (float) pt.y, (float) pt.z).color(r, g, b, 0.85f);
-            }
-            BufferRenderer.drawWithGlobalProgram(buf.end());
-            matrices.pop();
-        }
-
-        if (TARGET_RING.getValue() && KillAura.currentTarget != null) {
-            LivingEntity t = KillAura.currentTarget;
-            double tx = MathHelper.lerp(ctx.tickDelta(), t.prevX, t.getX()) - cam.x;
-            double ty = MathHelper.lerp(ctx.tickDelta(), t.prevY, t.getY()) - cam.y + 0.12;
-            double tz = MathHelper.lerp(ctx.tickDelta(), t.prevZ, t.getZ()) - cam.z;
-
-            matrices.push();
-            matrices.translate(tx, ty, tz);
-            Matrix4f mat = matrices.peek().getPositionMatrix();
-            Tessellator tess = Tessellator.getInstance();
-            BufferBuilder buf = tess.begin(VertexFormat.DrawMode.DEBUG_LINE_STRIP, VertexFormats.POSITION_COLOR);
-
-            int segments = 48;
-            float radius = t.getWidth() * 0.9f;
-            for (int i = 0; i <= segments; i++) {
-                double angle = (i / (double) segments) * Math.PI * 2.0;
-                float vx = (float) (Math.cos(angle) * radius);
-                float vz = (float) (Math.sin(angle) * radius);
-                buf.vertex(mat, vx, 0f, vz).color(r, g, b, 1.0f);
-            }
-            BufferRenderer.drawWithGlobalProgram(buf.end());
-            matrices.pop();
-        }
-
-        RenderSystem.enableCull();
-        RenderSystem.disableBlend();
-    }
 }
