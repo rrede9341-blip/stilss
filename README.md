@@ -1,11 +1,11 @@
 # stils client (Minecraft 1.21.11 / Fabric)
 
-## Build
-Requires JDK 21. Run `./gradlew build` (Linux/macOS) or `gradlew.bat build` (Windows). GitHub Actions also builds the project on every push to `main`.
+## Сборка `.jar` через Gradle Wrapper
+1. Убедись, что установлен **JDK 21**.
+2. Выполни команду в корне проекта:
+   - Linux / macOS: `./gradlew build`
+   - Windows: `gradlew.bat build`
+3. Готовый мод появится в `build/libs/stils-client-1.0.0.jar`. Помести его в `.minecraft/mods/` вместе с **Fabric API** для `1.21.11`.
 
-The distributable mod JAR is written to `build/libs/`. Install it in `.minecraft/mods/` with Fabric Loader and Fabric API for Minecraft 1.21.11.
-
-## Controls
-- **Right Shift** — open/close the Liquid Glass ClickGUI.
-- Left-click a module to select it; right-click to toggle it.
-- Module settings and enabled states are saved to `config/stils-config.json` when the screen closes.
+## Управление
+- **Right Shift** — открыть/закрыть **Liquid Glass ClickGUI** (настройки сохраняются автоматически при закрытии в `config/stils-config.json`).
