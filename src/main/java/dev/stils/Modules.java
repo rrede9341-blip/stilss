@@ -43,7 +43,7 @@ class KillAura extends Module {
         if(aim.getValue()){float[] rot=RotationMath.toTarget(client.player,best.getBoundingBox().getCenter());client.player.setYaw(rot[0]);client.player.setPitch(rot[1]);}
         if(client.player.getAttackCooldownProgress(0.5f)>=1f){
             client.interactionManager.attackEntity(client.player,best);client.player.swingHand(Hand.MAIN_HAND);
-            if(WorldVisuals.HIT_EFFECTS.getValue()){Vec3d p=best.getBoundingBox().getCenter();client.world.addParticle(p.x,p.y,p.z,0,.08,0,ParticleTypes.END_ROD);}
+            if(WorldVisuals.HIT_EFFECTS.getValue()){Vec3d p=best.getBoundingBox().getCenter();client.world.addParticle(p.x,p.y,p.z,0,.08,ParticleTypes.END_ROD);}
         }
     }
 }
