@@ -3,6 +3,7 @@ package dev.stils;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.render.RenderTickCounter;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.math.MathHelper;
 import java.util.Comparator;
 import java.util.List;
