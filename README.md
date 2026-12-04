@@ -6,4 +6,4 @@ Fabric client mod for Minecraft 1.21.11.
 
 Requires JDK 21. Run `./gradlew build` (or `gradle build` if no wrapper is present). The JAR will be in `build/libs/`.
 
-Source archive upload and build workflow are being prepared.
+The GitHub Actions workflow builds the uploaded source archive and publishes the JAR as a workflow artifact.
