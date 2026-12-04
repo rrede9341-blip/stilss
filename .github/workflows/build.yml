@@ -12,36 +12,24 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Java 21
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.12'
-
-      - name: Extract source archive
+          gradle-version: '8.14.3'
+      - name: Extract project and configure Gradle
         run: |
-          unzip -q stils-client-1.21.11-full.zip -d source
-          BUILD_FILE="$(find source -name build.gradle -o -name build.gradle.kts | head -n 1)"
-          if [ -z "$BUILD_FILE" ]; then
-            echo "Could not find build.gradle in the uploaded archive"
-            exit 1
-          fi
-          echo "PROJECT_DIR=$(dirname "$BUILD_FILE")" >> "$GITHUB_ENV"
-
+          unzip -q stils-client-1.21.11-full-v2.zip -d source
+          PROJECT_DIR="$(find source -name gradle.properties -printf '%h\\n' | head -n 1)"
+          cp build.gradle settings.gradle "$PROJECT_DIR/"
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
       - name: Build JAR
         run: gradle --no-daemon build
         working-directory: ${{ env.PROJECT_DIR }}
-
-      - name: Upload JAR
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: stils-client-1.21.11
           path: ${{ env.PROJECT_DIR }}/build/libs/*.jar
