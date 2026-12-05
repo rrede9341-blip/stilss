@@ -23,6 +23,7 @@ public class StilsMod implements ClientModInitializer {
         modules.add(new TriggerBot());
         modules.add(new AimAssist());
         modules.add(new AntiAim());
+        modules.add(new Speed());
         modules.add(new KnifeVisuals());
         modules.add(new WorldVisuals());
 
