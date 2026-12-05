@@ -16,13 +16,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(HeldItemRenderer.class)
 public class HeldItemRendererMixin {
 
-    @Inject(
-            method = "renderFirstPersonItem",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/client/render/item/HeldItemRenderer;renderItem(Lnet/minecraft/entity/LivingEntity;Lnet/minecraft/item/ItemStack;Lnet/minecraft/item/ItemDisplayContext;ZLcom/net/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/VertexConsumerProvider;I)V"
-            )
-    )
+    // Inject at method entry rather than targeting an internal renderItem invocation.
+    // The internal invocation descriptor changes between Minecraft mappings/versions.
+    @Inject(method = "renderFirstPersonItem", at = @At("HEAD"))
     private void stils$applyKnifeTransform(
             AbstractClientPlayerEntity player,
             float tickDelta,
@@ -37,15 +33,15 @@ public class HeldItemRendererMixin {
             CallbackInfo ci
     ) {
         if (hand != Hand.MAIN_HAND || item.isEmpty()) return;
-
         if (!StilsMod.INSTANCE.isKnifeVisualsEnabled()) return;
+
         float s = StilsMod.INSTANCE.getKnifeScale();
         matrices.scale(s, s, s);
 
         switch (StilsMod.INSTANCE.getKnifeModel()) {
             case "M9 Bayonet" -> matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(18f));
             case "Karambit" -> matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(25f));
-            default -> {}
+            default -> { }
         }
 
         if (StilsMod.INSTANCE.isKnifeSpinInspectEnabled()) {
