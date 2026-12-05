@@ -17,13 +17,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.2.0'
-      - name: Restore uploaded archive sources
+      - name: Verify source snapshot
         run: |
-          unzip -q source-archive/stils-client-1.21.11-fixed.zip -d /tmp/stils-source
-          test -d /tmp/stils-source/stils-client-1.21.11/src
-          rm -rf src
-          cp -R /tmp/stils-source/stils-client-1.21.11/src ./src
-      - name: Build JAR
+          test -f source-archive/stils-client-1.21.11-fixed.zip
+          test -f src/main/java/dev/stils/StilsMod.java
+          test -f src/main/resources/fabric.mod.json
+      - name: Build JAR for Minecraft 1.21.11
         run: gradle --no-daemon clean build
       - uses: actions/upload-artifact@v4
         with:
