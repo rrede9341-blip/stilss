@@ -11,7 +11,7 @@ import java.util.List;
 
 public class StilsMod implements ClientModInitializer {
     public static final String NAME = "stils";
-    public static final StilsMod INSTANCE = new StilsMod();
+    public static StilsMod INSTANCE;
 
     private final List<Module> modules = new ArrayList<>();
     private boolean prevRightShift = false;
@@ -19,6 +19,8 @@ public class StilsMod implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        // Use the exact instance created by Fabric; GUI and HUD read modules from this instance.
+        INSTANCE = this;
         modules.add(new KillAura());
         modules.add(new TriggerBot());
         modules.add(new AimAssist());
