@@ -17,11 +17,45 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.2.0'
-      - name: Verify source snapshot
+      - name: Apply the uploaded ready source archive
         run: |
-          test -f source-archive/stils-client-1.21.11-fixed.zip
-          test -f src/main/java/dev/stils/StilsMod.java
-          test -f src/main/resources/fabric.mod.json
+          mkdir -p /tmp/stils-source
+          unzip -q source-archive/stils-client-1.21.11-fixed.zip -d /tmp/stils-source
+          cp -R /tmp/stils-source/stils-client-1.21.11/src/main/. src/main/
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("src/main/java/dev/stils/ConfigManager.java")
+          s = p.read_text()
+          if "load(List<Module>" not in s:
+              s = s.replace("import java.nio.file.Path;", "import java.nio.file.Path;\nimport java.util.List;")
+              s = s.rsplit("}", 1)[0] + "    public static void load(List<Module> ignored) { load(); }\n    public static void save(List<Module> ignored) { save(); }\n}\n"
+              p.write_text(s)
+          p = Path("src/main/java/dev/stils/StilsHud.java")
+          s = p.read_text()
+          if "render(DrawContext ctx, List<Module> modules, int accent)" not in s:
+              method = """
+              public static void render(DrawContext ctx, List<Module> modules, int accent) {
+                  MinecraftClient client = MinecraftClient.getInstance();
+                  if (client.player == null || client.options.hudHidden) return;
+                  TextRenderer tr = client.textRenderer;
+                  String title = "STILS  •  1.21.11";
+                  drawGlassBox(ctx, 10, 10, tr.getWidth(title) + 18, 20, accent);
+                  ctx.drawTextWithShadow(tr, title, 19, 16, 0xFFFFFFFF);
+                  int y = 10;
+                  for (Module module : modules) {
+                      if (!module.isEnabled()) continue;
+                      int width = tr.getWidth(module.getName()) + 14;
+                      int x = client.getWindow().getScaledWidth() - width - 10;
+                      ctx.fill(x, y, x + width, y + 16, 0x960B101B);
+                      ctx.fill(x + width - 2, y, x + width, y + 16, accent);
+                      ctx.drawTextWithShadow(tr, module.getName(), x + 6, y + 4, 0xFFF8FAFC);
+                      y += 17;
+                  }
+              }
+              """
+              s = s.rsplit("}", 1)[0] + method + "}\n"
+              p.write_text(s)
+          PY
       - name: Build JAR for Minecraft 1.21.11
         run: gradle --no-daemon clean build
       - uses: actions/upload-artifact@v4
