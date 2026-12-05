@@ -74,6 +74,13 @@ public class LiquidGlassScreen extends Screen {
             my += 28;
         }
 
+        boolean hasCategoryModules = StilsMod.INSTANCE.getModules().stream()
+                .anyMatch(m -> m.getCategory() == activeCategory);
+        if (!hasCategoryModules) {
+            ctx.drawCenteredTextWithShadow(this.textRenderer, "No modules in this category",
+                    x + 300, y + 160, 0xFF94A3B8);
+        }
+
         if (activeModule != null) {
             int px = x + 216;
             int py = y + 38;
@@ -137,6 +144,9 @@ public class LiquidGlassScreen extends Screen {
             int tw = 96;
             if (mouseX >= tx && mouseX <= tx + tw && mouseY >= y + 6 && mouseY <= y + 22) {
                 activeCategory = cat;
+                activeModule = StilsMod.INSTANCE.getModules().stream()
+                        .filter(m -> m.getCategory() == cat)
+                        .findFirst().orElse(null);
                 return true;
             }
             tx += tw + 8;
