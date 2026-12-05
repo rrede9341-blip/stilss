@@ -17,17 +17,17 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.2.0'
-      - name: Validate project layout
+      - name: Restore uploaded archive sources
         run: |
-          test -f gradle.properties
-          test -f build.gradle
-          test -f settings.gradle
-          test -f src/main/resources/fabric.mod.json
+          unzip -q source-archive/stils-client-1.21.11-fixed.zip -d /tmp/stils-source
+          test -d /tmp/stils-source/stils-client-1.21.11/src
+          rm -rf src
+          cp -R /tmp/stils-source/stils-client-1.21.11/src ./src
       - name: Build JAR
         run: gradle --no-daemon clean build
       - uses: actions/upload-artifact@v4
         with:
-          name: stils-client-1.21.11
+          name: stils-client-1.21.11-jar
           path: build/libs/*.jar
           if-no-files-found: error
           retention-days: 30
