@@ -27,6 +27,32 @@ final class RotationMath {
     }
 }
 
+/**
+ * Applies a controlled horizontal movement speed while the player is moving.
+ * Vanilla walking speed is approximately 0.215 blocks/tick; the default
+ * multiplier therefore targets roughly five times normal walking speed.
+ */
+class Speed extends Module {
+    private final NumberSetting multiplier =
+            register(new NumberSetting("Multiplier", 5.0, 1.0, 5.0, 0.25));
+
+    Speed() { super("Speed", Category.MOVEMENT, false); }
+
+    @Override
+    public void onTick(MinecraftClient client) {
+        if (client.player == null || client.currentScreen != null) return;
+        if (client.player.isSneaking() || client.player.isUsingItem()) return;
+
+        Vec3d velocity = client.player.getVelocity();
+        double horizontal = Math.sqrt(velocity.x * velocity.x + velocity.z * velocity.z);
+        if (horizontal < 0.01) return;
+
+        double target = 0.215 * multiplier.getValue();
+        double scale = target / horizontal;
+        client.player.setVelocity(velocity.x * scale, velocity.y, velocity.z * scale);
+    }
+}
+
 class KillAura extends Module {
     private final NumberSetting range = register(new NumberSetting("Range", 3.4, 2.0, 6.0, 0.1));
     private final NumberSetting fov = register(new NumberSetting("FOV", 110.0, 15.0, 360.0, 5.0));
