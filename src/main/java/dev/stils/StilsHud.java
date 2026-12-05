@@ -69,6 +69,26 @@ public final class StilsHud {
         }
     }
 
+    // Compatible with the ready archive's HUD callback signature.
+    public static void render(DrawContext ctx, List<Module> modules, int accent) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.player == null || client.options.hudHidden) return;
+        TextRenderer tr = client.textRenderer;
+        String title = "STILS  •  1.21.11";
+        drawGlassBox(ctx, 10, 10, tr.getWidth(title) + 18, 20, accent);
+        ctx.drawTextWithShadow(tr, title, 19, 16, 0xFFFFFFFF);
+        int y = 10;
+        for (Module module : modules) {
+            if (!module.isEnabled()) continue;
+            int width = tr.getWidth(module.getName()) + 14;
+            int x = client.getWindow().getScaledWidth() - width - 10;
+            ctx.fill(x, y, x + width, y + 16, 0x960B101B);
+            ctx.fill(x + width - 2, y, x + width, y + 16, accent);
+            ctx.drawTextWithShadow(tr, module.getName(), x + 6, y + 4, 0xFFF8FAFC);
+            y += 17;
+        }
+    }
+
     private static void drawGlassBox(DrawContext ctx, int x, int y, int w, int h, int accent) {
         ctx.fill(x, y, x + w, y + h, 0xA60B101B);
         ctx.fill(x + 1, y + 1, x + w - 1, y + 8, 0x1FFFFFFF);
