@@ -8,7 +8,7 @@ import java.util.List;
 
 public abstract class Module {
     public enum Category {
-        COMBAT("Combat"),
+        COMBAT("Client"),
         VISUALS("Visuals"),
         MOVEMENT("Movement");
 
